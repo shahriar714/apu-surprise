@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -68,10 +68,11 @@ button {
   font-weight: bold;
   cursor: pointer;
   box-shadow: 0 0 25px #ff4d9166;
+  transition: transform .25s;
 }
 
 button:active {
-  transform: scale(.96);
+  transform: scale(.94);
 }
 
 #canvas {
@@ -100,6 +101,49 @@ button:active {
 .message p {
   font-size: clamp(17px, 4vw, 21px);
 }
+
+#loveScreen {
+  position: relative;
+  overflow: hidden;
+}
+
+.love-heart {
+  position: absolute;
+  bottom: -60px;
+  font-size: 25px;
+  pointer-events: none;
+  animation: floatHeart 2.8s ease-out forwards;
+}
+
+@keyframes floatHeart {
+  0% {
+    transform: translateY(0) scale(.5) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-85vh) scale(1.5) rotate(35deg);
+    opacity: 0;
+  }
+}
+
+.love-center {
+  font-size: 90px;
+  animation: loveBeat 1s ease-in-out infinite;
+  text-shadow: 0 0 35px #ff4d91;
+}
+
+@keyframes loveBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
+#loveScreen h1 {
+  margin-top: 20px;
+}
+
 </style>
 </head>
 
@@ -109,28 +153,34 @@ button:active {
 <section id="start" class="screen active">
   <div class="heart">❤️</div>
   <h1>A Little Surprise For You!</h1>
-  <p>তোমার জন্য ছোট্ট একটা সারপ্রাইজ 🥰</p>
+  <p>Someone special deserves something special. 🥰</p>
   <button onclick="startReveal()">Click to Reveal ❤️</button>
 </section>
 
 <!-- PHOTO ANIMATION SCREEN -->
 <section id="photo" class="screen">
   <canvas id="canvas"></canvas>
-  <button id="continueBtn" onclick="showMessage()">Continue ❤️</button>
+  <button id="continueBtn" onclick="showLove()">Continue ❤️</button>
 </section>
 
-<!-- MESSAGE SCREEN -->
+<!-- LOVE ANIMATION SCREEN -->
+<section id="loveScreen" class="screen">
+  <div class="love-center">💖</div>
+  <h1>Sending You Lots of Love!</h1>
+</section>
+
+<!-- FINAL MESSAGE SCREEN -->
 <section id="end" class="screen">
   <div class="heart">💖</div>
-  <h1>আমার প্রিয় আপু ❤️</h1>
+  <h1>My Dear Sister ❤️</h1>
 
   <div class="message">
     <p>
-      তোমার মতো একজন বড় বোন পাওয়া সত্যিই আমার ভাগ্যের ব্যাপার। ❤️
+      Having a wonderful big sister like you is truly one of the greatest blessings of my life. ❤️
       <br><br>
-      সবসময় এভাবেই ভালো থেকো, হাসিখুশি থেকো। 🥰
+      Always stay happy, healthy, and keep smiling. 🥰
       <br><br>
-      তোমার পাশে সবসময় থাকব। ❤️
+      I will always be there for you. ❤️
     </p>
   </div>
 </section>
@@ -144,6 +194,7 @@ const ctx = canvas.getContext("2d");
 
 let particles = [];
 let started = false;
+let loveTimer = null;
 
 function startReveal() {
   document.getElementById("start").classList.remove("active");
@@ -153,7 +204,7 @@ function startReveal() {
     prepare();
   } else {
     img.onload = prepare;
-    img.onerror = () => alert("sister.png পাওয়া যায়নি!");
+    img.onerror = () => alert("Photo not found! Please check sister.png.");
   }
 }
 
@@ -182,7 +233,6 @@ function prepare() {
 
   particles = [];
 
-  // Fewer particles = smoother animation
   const gap = 6;
 
   for (let y = 0; y < canvas.height; y += gap) {
@@ -214,12 +264,12 @@ function animate() {
   let finished = true;
 
   for (const p of particles) {
-    p.x += (p.tx - p.x) * 0.19;
-    p.y += (p.ty - p.y) * 0.19;
+    p.x += (p.tx - p.x) * 0.12;
+    p.y += (p.ty - p.y) * 0.12;
 
     if (
-      Math.abs(p.tx - p.x) > 0.8 ||
-      Math.abs(p.ty - p.y) > 0.8
+      Math.abs(p.tx - p.x) > 0.7 ||
+      Math.abs(p.ty - p.y) > 0.7
     ) {
       finished = false;
     }
@@ -242,9 +292,38 @@ function showRealPhoto() {
   document.getElementById("continueBtn").style.display = "block";
 }
 
-function showMessage() {
+function showLove() {
   document.getElementById("photo").classList.remove("active");
-  document.getElementById("end").classList.add("active");
+  document.getElementById("loveScreen").classList.add("active");
+
+  createHearts();
+
+  loveTimer = setTimeout(() => {
+    clearInterval(heartInterval);
+    document.getElementById("loveScreen").classList.remove("active");
+    document.getElementById("end").classList.add("active");
+  }, 3000);
+}
+
+let heartInterval;
+
+function createHearts() {
+  const screen = document.getElementById("loveScreen");
+
+  heartInterval = setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className = "love-heart";
+
+    const hearts = ["❤️", "💖", "💕", "💗", "💘", "💝"];
+    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+
+    heart.style.left = Math.random() * 95 + "%";
+    heart.style.animationDuration = (2 + Math.random() * 1.5) + "s";
+
+    screen.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 4000);
+  }, 160);
 }
 </script>
 
