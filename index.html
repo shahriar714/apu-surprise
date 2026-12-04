@@ -3,55 +3,50 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A Little Surprise ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Surprise For You ❤️</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#08020d;color:white;
- font-family:Arial,sans-serif;
- min-height:100vh;overflow:hidden;
- display:flex;align-items:center;justify-content:center;
+ margin:0;background:#05020a;color:white;
+ font-family:Arial,sans-serif;overflow:hidden;
 }
 .screen{
- display:none;width:100%;min-height:100vh;
+ display:none;min-height:100vh;width:100%;
  align-items:center;justify-content:center;
  flex-direction:column;text-align:center;padding:20px;
 }
-.screen.active{display:flex}
-h1{color:#ff75d0;text-shadow:0 0 20px #ff29bc}
+.active{display:flex}
+h1{color:#ff70cf;text-shadow:0 0 20px #ff28b8}
 button{
- background:linear-gradient(45deg,#d51c91,#8c35df);
- border:1px solid #ff9ce5;color:white;
- padding:17px 35px;border-radius:40px;
- font-size:19px;cursor:pointer;
- box-shadow:0 0 25px #e52bbd;
+ border:1px solid #ff8bdf;border-radius:50px;
+ padding:17px 35px;color:white;font-size:19px;
+ background:linear-gradient(45deg,#d51b91,#7929d7);
+ box-shadow:0 0 30px #e52bbd;cursor:pointer;
 }
-canvas{width:min(95vw,700px);height:auto;max-height:75vh}
+#canvas{width:100%;max-width:800px;height:auto}
 #message{
- max-width:600px;line-height:2;
- font-size:22px;color:#ffd6f3;
- animation:fade 2s ease;
+ color:#ffd5f1;font-size:21px;
+ line-height:2;max-width:600px;
 }
-.heart{font-size:40px;animation:pulse 1s infinite}
-@keyframes pulse{50%{transform:scale(1.2)}}
-@keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1}}
+.heart{font-size:45px;animation:beat 1s infinite}
+@keyframes beat{50%{transform:scale(1.25)}}
 </style>
 </head>
 <body>
 
-<section class="screen active" id="start">
+<section id="start" class="screen active">
  <div class="heart">❤️</div>
  <h1>A Little Surprise For You</h1>
  <p>Someone made something special for you...</p>
- <button onclick="reveal()">Click to Reveal ❤️</button>
+ <button onclick="startReveal()">Click to Reveal ❤️</button>
 </section>
 
-<section class="screen" id="photo">
+<section id="photo" class="screen">
  <canvas id="canvas"></canvas>
 </section>
 
-<section class="screen" id="end">
+<section id="end" class="screen">
  <div class="heart">💗</div>
  <h1>For My Beautiful Sister</h1>
  <div id="message">
@@ -66,68 +61,119 @@ canvas{width:min(95vw,700px);height:auto;max-height:75vh}
 <script>
 const img=new Image();
 img.src="sister.png";
+
 const canvas=document.getElementById("canvas");
 const ctx=canvas.getContext("2d");
-let particles=[];
 
-function reveal(){
+let particles=[];
+let stars=[];
+let frame=0;
+let animationStarted=false;
+
+function startReveal(){
  document.getElementById("start").classList.remove("active");
  document.getElementById("photo").classList.add("active");
 
- img.onload=()=>{
-  const scale=Math.min(700/img.width,600/img.height,1);
-  canvas.width=Math.floor(img.width*scale);
-  canvas.height=Math.floor(img.height*scale);
+ if(img.complete && img.naturalWidth){
+  prepare();
+ }else{
+  img.onload=prepare;
+  img.onerror=()=>{
+   alert("ছবি পাওয়া যায়নি! sister.png ফাইলটি পরীক্ষা করো।");
+  };
+ }
+}
 
-  const temp=document.createElement("canvas");
-  temp.width=canvas.width;
-  temp.height=canvas.height;
-  const t=temp.getContext("2d");
-  t.drawImage(img,0,0,canvas.width,canvas.height);
+function prepare(){
+ if(animationStarted)return;
+ animationStarted=true;
 
-  const data=t.getImageData(0,0,canvas.width,canvas.height).data;
-  particles=[];
+ const scale=Math.min(750/img.width,650/img.height,1);
+ canvas.width=Math.round(img.width*scale);
+ canvas.height=Math.round(img.height*scale);
 
-  for(let y=0;y<canvas.height;y+=4){
-   for(let x=0;x<canvas.width;x+=4){
-    const i=(y*canvas.width+x)*4;
-    if(data[i+3]>100){
-     particles.push({
-      x:Math.random()*canvas.width,
-      y:Math.random()*canvas.height,
-      tx:x,ty:y,
-      r:Math.random()*1.5+0.7,
-      color:`rgba(${data[i]},${data[i+1]},${data[i+2]},1)`
-     });
-    }
+ const temp=document.createElement("canvas");
+ temp.width=canvas.width;
+ temp.height=canvas.height;
+ const t=temp.getContext("2d");
+ t.drawImage(img,0,0,canvas.width,canvas.height);
+
+ const data=t.getImageData(
+  0,0,canvas.width,canvas.height
+ ).data;
+
+ particles=[];
+ stars=[];
+
+ for(let y=0;y<canvas.height;y+=3){
+  for(let x=0;x<canvas.width;x+=3){
+   let i=(y*canvas.width+x)*4;
+   if(data[i+3]>100){
+    particles.push({
+     x:Math.random()*canvas.width,
+     y:Math.random()*canvas.height,
+     tx:x,ty:y,
+     r:Math.random()*1.5+0.7,
+     color:`rgb(${data[i]},${data[i+1]},${data[i+2]})`,
+     speed:0.025+Math.random()*0.035
+    });
    }
   }
-  animate();
- };
+ }
+
+ for(let i=0;i<100;i++){
+  stars.push({
+   x:Math.random()*canvas.width,
+   y:Math.random()*canvas.height,
+   r:Math.random()*2,
+   a:Math.random()
+  });
+ }
+
+ frame=0;
+ animate();
 }
 
 function animate(){
+ frame++;
  ctx.clearRect(0,0,canvas.width,canvas.height);
- let done=true;
+
+ stars.forEach(s=>{
+  s.a+=0.04;
+  ctx.beginPath();
+  ctx.fillStyle=`rgba(255,105,210,${0.3+Math.abs(Math.sin(s.a))*0.7})`;
+  ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ let complete=true;
 
  particles.forEach(p=>{
-  p.x+=(p.tx-p.x)*0.045;
-  p.y+=(p.ty-p.y)*0.045;
-  if(Math.abs(p.tx-p.x)>1||Math.abs(p.ty-p.y)>1)done=false;
+  p.x+=(p.tx-p.x)*p.speed;
+  p.y+=(p.ty-p.y)*p.speed;
+
+  if(Math.abs(p.tx-p.x)>0.8 ||
+     Math.abs(p.ty-p.y)>0.8) complete=false;
+
   ctx.beginPath();
   ctx.fillStyle=p.color;
-  ctx.shadowBlur=5;
-  ctx.shadowColor=p.color;
+  ctx.shadowColor="#ff42c9";
+  ctx.shadowBlur=7;
   ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
   ctx.fill();
  });
+
  ctx.shadowBlur=0;
 
- if(!done)requestAnimationFrame(animate);
- else setTimeout(()=>{
-  document.getElementById("photo").classList.remove("active");
-  document.getElementById("end").classList.add("active");
- },3500);
+ if(!complete){
+  requestAnimationFrame(animate);
+ }else{
+  // ছবিটি তৈরি হলে কিছুক্ষণ দেখাবে
+  setTimeout(()=>{
+   document.getElementById("photo").classList.remove("active");
+   document.getElementById("end").classList.add("active");
+  },5000);
+ }
 }
 </script>
 </body>
