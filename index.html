@@ -3,178 +3,254 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A Surprise For You ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>একটু সারপ্রাইজ ❤️</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#05020a;color:white;
- font-family:Arial,sans-serif;overflow:hidden;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
-.screen{
- display:none;min-height:100vh;width:100%;
- align-items:center;justify-content:center;
- flex-direction:column;text-align:center;padding:20px;
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at center, #25102f, #080510 75%);
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
 }
-.active{display:flex}
-h1{color:#ff70cf;text-shadow:0 0 20px #ff28b8}
-button{
- border:1px solid #ff8bdf;border-radius:50px;
- padding:17px 35px;color:white;font-size:19px;
- background:linear-gradient(45deg,#d51b91,#7929d7);
- box-shadow:0 0 30px #e52bbd;cursor:pointer;
+
+.screen {
+  display: none;
+  min-height: 100vh;
+  width: 100%;
+  padding: 25px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
-#canvas{width:100%;max-width:800px;height:auto}
-#message{
- color:#ffd5f1;font-size:21px;
- line-height:2;max-width:600px;
+
+.screen.active {
+  display: flex;
 }
-.heart{font-size:45px;animation:beat 1s infinite}
-@keyframes beat{50%{transform:scale(1.25)}}
+
+h1 {
+  font-size: clamp(28px, 6vw, 42px);
+  margin-bottom: 18px;
+}
+
+p {
+  font-size: 19px;
+  line-height: 1.9;
+}
+
+button {
+  margin-top: 28px;
+  padding: 14px 30px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #ff4d91, #bd35d6);
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 25px #ff4d9166;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.07);
+}
+
+.heart {
+  font-size: 55px;
+  margin-bottom: 20px;
+  animation: heartbeat 1.3s infinite;
+}
+
+@keyframes heartbeat {
+  50% { transform: scale(1.2); }
+}
+
+#canvas {
+  display: block;
+  max-width: min(90vw, 600px);
+  max-height: 68vh;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 0 35px #ff4d9144;
+}
+
+#continueBtn {
+  display: none;
+}
+
+#end h1 {
+  color: #ff91c2;
+  margin-bottom: 25px;
+}
+
+.message {
+  max-width: 600px;
+  padding: 25px;
+  border: 1px solid #ff91c255;
+  border-radius: 20px;
+  background: #ffffff0d;
+  box-shadow: 0 0 30px #ff4d9122;
+}
+
+.message p {
+  font-size: clamp(17px, 4vw, 21px);
+}
+
 </style>
 </head>
+
 <body>
 
+<!-- প্রথম স্ক্রিন -->
 <section id="start" class="screen active">
- <div class="heart">❤️</div>
- <h1>A Little Surprise For You</h1>
- <p>Someone made something special for you...</p>
- <button onclick="startReveal()">Click to Reveal ❤️</button>
+  <div class="heart">❤️</div>
+  <h1>তোমার জন্য ছোট্ট একটা সারপ্রাইজ!</h1>
+  <p>একটু সময় নিয়ে নিচের বাটনে ক্লিক করো 🥰</p>
+  <button onclick="startReveal()">Click to Reveal ❤️</button>
 </section>
 
+<!-- ছবি প্রকাশের স্ক্রিন -->
 <section id="photo" class="screen">
- <canvas id="canvas"></canvas>
+  <canvas id="canvas"></canvas>
+  <button id="continueBtn" onclick="showMessage()">Continue ❤️</button>
 </section>
 
+<!-- শেষের মেসেজ -->
 <section id="end" class="screen">
- <div class="heart">💗</div>
- <h1>For My Beautiful Sister</h1>
- <div id="message">
- তোমার মতো একজন বড় বোন পাওয়া সত্যিই আমার ভাগ্যের ব্যাপার। ❤️
- <br><br>
- সবসময় এভাবেই ভালো থেকো, হাসিখুশি থেকো। 🥰
- <br><br>
- তোমার পাশে সবসময় থাকব। ❤️
- </div>
+  <div class="heart">💖</div>
+  <h1>আমার প্রিয় আপু ❤️</h1>
+
+  <div class="message">
+    <p>
+      তোমার মতো একজন বড় বোন পাওয়া সত্যিই আমার ভাগ্যের ব্যাপার। ❤️
+      <br><br>
+      সবসময় এভাবেই ভালো থেকো, হাসিখুশি থেকো। 🥰
+      <br><br>
+      তোমার পাশে সবসময় থাকব। ❤️
+    </p>
+  </div>
 </section>
 
 <script>
-const img=new Image();
-img.src="sister.png";
+const img = new Image();
+img.src = "sister.png";
 
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
 
-let particles=[];
-let stars=[];
-let frame=0;
-let animationStarted=false;
+let particles = [];
+let started = false;
 
-function startReveal(){
- document.getElementById("start").classList.remove("active");
- document.getElementById("photo").classList.add("active");
+function startReveal() {
+  document.getElementById("start").classList.remove("active");
+  document.getElementById("photo").classList.add("active");
 
- if(img.complete && img.naturalWidth){
-  prepare();
- }else{
-  img.onload=prepare;
-  img.onerror=()=>{
-   alert("ছবি পাওয়া যায়নি! sister.png ফাইলটি পরীক্ষা করো।");
-  };
- }
-}
-
-function prepare(){
- if(animationStarted)return;
- animationStarted=true;
-
- const scale=Math.min(750/img.width,650/img.height,1);
- canvas.width=Math.round(img.width*scale);
- canvas.height=Math.round(img.height*scale);
-
- const temp=document.createElement("canvas");
- temp.width=canvas.width;
- temp.height=canvas.height;
- const t=temp.getContext("2d");
- t.drawImage(img,0,0,canvas.width,canvas.height);
-
- const data=t.getImageData(
-  0,0,canvas.width,canvas.height
- ).data;
-
- particles=[];
- stars=[];
-
- for(let y=0;y<canvas.height;y+=3){
-  for(let x=0;x<canvas.width;x+=3){
-   let i=(y*canvas.width+x)*4;
-   if(data[i+3]>100){
-    particles.push({
-     x:Math.random()*canvas.width,
-     y:Math.random()*canvas.height,
-     tx:x,ty:y,
-     r:Math.random()*1.5+0.7,
-     color:`rgb(${data[i]},${data[i+1]},${data[i+2]})`,
-     speed:0.025+Math.random()*0.035
-    });
-   }
+  if (img.complete && img.naturalWidth) {
+    prepare();
+  } else {
+    img.onload = prepare;
+    img.onerror = () => alert("sister.png পাওয়া যায়নি! ছবিটি GitHub-এ আপলোড করো।");
   }
- }
-
- for(let i=0;i<100;i++){
-  stars.push({
-   x:Math.random()*canvas.width,
-   y:Math.random()*canvas.height,
-   r:Math.random()*2,
-   a:Math.random()
-  });
- }
-
- frame=0;
- animate();
 }
 
-function animate(){
- frame++;
- ctx.clearRect(0,0,canvas.width,canvas.height);
+function prepare() {
+  if (started) return;
+  started = true;
 
- stars.forEach(s=>{
-  s.a+=0.04;
-  ctx.beginPath();
-  ctx.fillStyle=`rgba(255,105,210,${0.3+Math.abs(Math.sin(s.a))*0.7})`;
-  ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-  ctx.fill();
- });
+  const scale = Math.min(600 / img.width, 600 / img.height, 1);
 
- let complete=true;
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
 
- particles.forEach(p=>{
-  p.x+=(p.tx-p.x)*p.speed;
-  p.y+=(p.ty-p.y)*p.speed;
+  const temp = document.createElement("canvas");
+  temp.width = canvas.width;
+  temp.height = canvas.height;
 
-  if(Math.abs(p.tx-p.x)>0.8 ||
-     Math.abs(p.ty-p.y)>0.8) complete=false;
+  const t = temp.getContext("2d", { willReadFrequently: true });
+  t.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-  ctx.beginPath();
-  ctx.fillStyle=p.color;
-  ctx.shadowColor="#ff42c9";
-  ctx.shadowBlur=7;
-  ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-  ctx.fill();
- });
+  const data = t.getImageData(
+    0, 0, canvas.width, canvas.height
+  ).data;
 
- ctx.shadowBlur=0;
+  particles = [];
 
- if(!complete){
-  requestAnimationFrame(animate);
- }else{
-  // ছবিটি তৈরি হলে কিছুক্ষণ দেখাবে
-  setTimeout(()=>{
-   document.getElementById("photo").classList.remove("active");
-   document.getElementById("end").classList.add("active");
-  },5000);
- }
+  const gap = 5;
+
+  for (let y = 0; y < canvas.height; y += gap) {
+    for (let x = 0; x < canvas.width; x += gap) {
+      const i = (y * canvas.width + x) * 4;
+
+      if (data[i + 3] > 100) {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.max(canvas.width, canvas.height);
+
+        particles.push({
+          x: canvas.width / 2 + Math.cos(angle) * distance,
+          y: canvas.height / 2 + Math.sin(angle) * distance,
+          tx: x,
+          ty: y,
+          r: 1.6,
+          color: `rgb(${data[i]},${data[i+1]},${data[i+2]})`
+        });
+      }
+    }
+  }
+
+  animate();
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  let finished = true;
+
+  for (const p of particles) {
+    p.x += (p.tx - p.x) * 0.13;
+    p.y += (p.ty - p.y) * 0.13;
+
+    if (
+      Math.abs(p.tx - p.x) > 0.7 ||
+      Math.abs(p.ty - p.y) > 0.7
+    ) {
+      finished = false;
+    }
+
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (!finished) {
+    requestAnimationFrame(animate);
+  } else {
+    showRealPhoto();
+  }
+}
+
+function showRealPhoto() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  document.getElementById("continueBtn").style.display = "block";
+}
+
+function showMessage() {
+  document.getElementById("photo").classList.remove("active");
+  document.getElementById("end").classList.add("active");
 }
 </script>
+
 </body>
 </html>
