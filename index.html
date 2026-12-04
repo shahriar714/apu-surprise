@@ -15,7 +15,7 @@
 
 body {
   min-height: 100vh;
-  background: radial-gradient(circle at center, #25102f, #080510 75%);
+  background: radial-gradient(circle, #35133e, #080510 75%);
   color: white;
   font-family: Arial, sans-serif;
   overflow: hidden;
@@ -36,8 +36,18 @@ body {
   display: flex;
 }
 
+.heart {
+  font-size: 55px;
+  margin-bottom: 20px;
+  animation: heartbeat 1.3s infinite;
+}
+
+@keyframes heartbeat {
+  50% { transform: scale(1.2); }
+}
+
 h1 {
-  font-size: clamp(28px, 6vw, 42px);
+  font-size: clamp(27px, 6vw, 42px);
   margin-bottom: 18px;
 }
 
@@ -57,40 +67,53 @@ button {
   font-weight: bold;
   cursor: pointer;
   box-shadow: 0 0 25px #ff4d9166;
-  transition: 0.3s;
 }
 
-button:hover {
-  transform: scale(1.07);
+button:active {
+  transform: scale(0.96);
 }
 
-.heart {
-  font-size: 55px;
-  margin-bottom: 20px;
-  animation: heartbeat 1.3s infinite;
+.photo-frame {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
-@keyframes heartbeat {
-  50% { transform: scale(1.2); }
-}
-
-#canvas {
+#sisterPhoto {
   display: block;
   max-width: min(90vw, 600px);
-  max-height: 68vh;
+  max-height: 70vh;
   width: auto;
   height: auto;
-  border-radius: 12px;
-  box-shadow: 0 0 35px #ff4d9144;
+  object-fit: contain;
+  border-radius: 14px;
+  box-shadow: 0 0 40px #ff4d9155;
+  opacity: 0;
+  filter: blur(25px);
+  transform: scale(1.04);
+}
+
+#sisterPhoto.reveal {
+  animation: smoothReveal 2.8s cubic-bezier(.2,.7,.2,1) forwards;
+}
+
+@keyframes smoothReveal {
+  0% {
+    opacity: 0;
+    filter: blur(25px);
+    transform: scale(1.04);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
 }
 
 #continueBtn {
   display: none;
-}
-
-#end h1 {
-  color: #ff91c2;
-  margin-bottom: 25px;
 }
 
 .message {
@@ -106,12 +129,15 @@ button:hover {
   font-size: clamp(17px, 4vw, 21px);
 }
 
+#end h1 {
+  color: #ff91c2;
+}
+
 </style>
 </head>
 
 <body>
 
-<!-- প্রথম স্ক্রিন -->
 <section id="start" class="screen active">
   <div class="heart">❤️</div>
   <h1>তোমার জন্য ছোট্ট একটা সারপ্রাইজ!</h1>
@@ -119,13 +145,13 @@ button:hover {
   <button onclick="startReveal()">Click to Reveal ❤️</button>
 </section>
 
-<!-- ছবি প্রকাশের স্ক্রিন -->
 <section id="photo" class="screen">
-  <canvas id="canvas"></canvas>
+  <div class="photo-frame">
+    <img id="sisterPhoto" src="sister.png" alt="Special Photo">
+  </div>
   <button id="continueBtn" onclick="showMessage()">Continue ❤️</button>
 </section>
 
-<!-- শেষের মেসেজ -->
 <section id="end" class="screen">
   <div class="heart">💖</div>
   <h1>আমার প্রিয় আপু ❤️</h1>
@@ -142,108 +168,34 @@ button:hover {
 </section>
 
 <script>
-const img = new Image();
-img.src = "sister.png";
-
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-
-let particles = [];
-let started = false;
+const photo = document.getElementById("sisterPhoto");
+const continueBtn = document.getElementById("continueBtn");
 
 function startReveal() {
   document.getElementById("start").classList.remove("active");
   document.getElementById("photo").classList.add("active");
 
-  if (img.complete && img.naturalWidth) {
-    prepare();
+  if (photo.complete && photo.naturalWidth > 0) {
+    playReveal();
   } else {
-    img.onload = prepare;
-    img.onerror = () => alert("sister.png পাওয়া যায়নি! ছবিটি GitHub-এ আপলোড করো।");
+    photo.onload = playReveal;
+    photo.onerror = () => {
+      alert("sister.png পাওয়া যায়নি! GitHub-এ ছবিটি আপলোড করো।");
+    };
   }
 }
 
-function prepare() {
-  if (started) return;
-  started = true;
+function playReveal() {
+  photo.classList.remove("reveal");
 
-  const scale = Math.min(600 / img.width, 600 / img.height, 1);
+  void photo.offsetWidth;
 
-  canvas.width = Math.round(img.width * scale);
-  canvas.height = Math.round(img.height * scale);
+  photo.classList.add("reveal");
 
-  const temp = document.createElement("canvas");
-  temp.width = canvas.width;
-  temp.height = canvas.height;
-
-  const t = temp.getContext("2d", { willReadFrequently: true });
-  t.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-  const data = t.getImageData(
-    0, 0, canvas.width, canvas.height
-  ).data;
-
-  particles = [];
-
-  const gap = 5;
-
-  for (let y = 0; y < canvas.height; y += gap) {
-    for (let x = 0; x < canvas.width; x += gap) {
-      const i = (y * canvas.width + x) * 4;
-
-      if (data[i + 3] > 100) {
-        const angle = Math.random() * Math.PI * 2;
-        const distance = Math.max(canvas.width, canvas.height);
-
-        particles.push({
-          x: canvas.width / 2 + Math.cos(angle) * distance,
-          y: canvas.height / 2 + Math.sin(angle) * distance,
-          tx: x,
-          ty: y,
-          r: 1.6,
-          color: `rgb(${data[i]},${data[i+1]},${data[i+2]})`
-        });
-      }
-    }
-  }
-
-  animate();
-}
-
-function animate() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  let finished = true;
-
-  for (const p of particles) {
-    p.x += (p.tx - p.x) * 0.13;
-    p.y += (p.ty - p.y) * 0.13;
-
-    if (
-      Math.abs(p.tx - p.x) > 0.7 ||
-      Math.abs(p.ty - p.y) > 0.7
-    ) {
-      finished = false;
-    }
-
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  if (!finished) {
-    requestAnimationFrame(animate);
-  } else {
-    showRealPhoto();
-  }
-}
-
-function showRealPhoto() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-  document.getElementById("continueBtn").style.display = "block";
+  photo.addEventListener("animationend", function finished() {
+    continueBtn.style.display = "block";
+    photo.removeEventListener("animationend", finished);
+  }, { once: true });
 }
 
 function showMessage() {
