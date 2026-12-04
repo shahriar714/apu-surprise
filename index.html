@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>একটু সারপ্রাইজ ❤️</title>
+<title>For My Dear Sister ❤️</title>
 
 <style>
 * {
@@ -15,21 +15,19 @@
 
 body {
   min-height: 100vh;
-  background: radial-gradient(circle, #35133e, #080510 75%);
+  background: radial-gradient(ellipse at center, #35152f, #090510 75%);
   color: white;
   font-family: Arial, sans-serif;
-  overflow: hidden;
 }
 
 .screen {
-  display: none;
   min-height: 100vh;
-  width: 100%;
-  padding: 25px;
+  display: none;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   text-align: center;
+  padding: 22px;
 }
 
 .screen.active {
@@ -39,16 +37,17 @@ body {
 .heart {
   font-size: 55px;
   margin-bottom: 20px;
-  animation: heartbeat 1.3s infinite;
+  animation: beat 1.5s ease-in-out infinite;
 }
 
-@keyframes heartbeat {
-  50% { transform: scale(1.2); }
+@keyframes beat {
+  50% { transform: scale(1.15); }
 }
 
 h1 {
   font-size: clamp(27px, 6vw, 42px);
   margin-bottom: 18px;
+  color: #ff9bc9;
 }
 
 p {
@@ -60,56 +59,55 @@ button {
   margin-top: 28px;
   padding: 14px 30px;
   border: none;
-  border-radius: 30px;
-  background: linear-gradient(135deg, #ff4d91, #bd35d6);
+  border-radius: 40px;
+  background: linear-gradient(120deg, #ff4d91, #bd35d6);
   color: white;
   font-size: 18px;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 0 25px #ff4d9166;
+  box-shadow: 0 5px 25px #ff4d9155;
 }
 
-button:active {
-  transform: scale(0.96);
+button:disabled {
+  opacity: .5;
+  cursor: wait;
 }
 
 .photo-frame {
-  width: 100%;
+  position: relative;
+  width: min(90vw, 600px);
+  max-height: 72vh;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-#sisterPhoto {
+.photo-frame img {
   display: block;
-  max-width: min(90vw, 600px);
-  max-height: 70vh;
+  max-width: 100%;
+  max-height: 72vh;
   width: auto;
   height: auto;
   object-fit: contain;
   border-radius: 14px;
-  box-shadow: 0 0 40px #ff4d9155;
+}
+
+#blurPhoto {
+  filter: blur(12px);
+  transform: scale(.98);
+}
+
+#clearPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  filter: blur(25px);
-  transform: scale(1.04);
+  transition: opacity 3s ease-in-out;
 }
 
-#sisterPhoto.reveal {
-  animation: smoothReveal 2.8s cubic-bezier(.2,.7,.2,1) forwards;
-}
-
-@keyframes smoothReveal {
-  0% {
-    opacity: 0;
-    filter: blur(25px);
-    transform: scale(1.04);
-  }
-
-  100% {
-    opacity: 1;
-    filter: blur(0);
-    transform: scale(1);
-  }
+#clearPhoto.show {
+  opacity: 1;
 }
 
 #continueBtn {
@@ -129,10 +127,14 @@ button:active {
   font-size: clamp(17px, 4vw, 21px);
 }
 
-#end h1 {
-  color: #ff91c2;
+@media (prefers-reduced-motion: reduce) {
+  #clearPhoto {
+    transition: none;
+  }
+  .heart {
+    animation: none;
+  }
 }
-
 </style>
 </head>
 
@@ -140,14 +142,15 @@ button:active {
 
 <section id="start" class="screen active">
   <div class="heart">❤️</div>
-  <h1>তোমার জন্য ছোট্ট একটা সারপ্রাইজ!</h1>
-  <p>একটু সময় নিয়ে নিচের বাটনে ক্লিক করো 🥰</p>
-  <button onclick="startReveal()">Click to Reveal ❤️</button>
+  <h1>A Little Surprise For You!</h1>
+  <p>তোমার জন্য ছোট্ট একটা সারপ্রাইজ। 🥰</p>
+  <button id="revealBtn" onclick="startReveal()">Click to Reveal ❤️</button>
 </section>
 
 <section id="photo" class="screen">
   <div class="photo-frame">
-    <img id="sisterPhoto" src="sister.png" alt="Special Photo">
+    <img id="blurPhoto" src="sister.png" alt="">
+    <img id="clearPhoto" src="sister.png" alt="My Dear Sister">
   </div>
   <button id="continueBtn" onclick="showMessage()">Continue ❤️</button>
 </section>
@@ -155,7 +158,6 @@ button:active {
 <section id="end" class="screen">
   <div class="heart">💖</div>
   <h1>আমার প্রিয় আপু ❤️</h1>
-
   <div class="message">
     <p>
       তোমার মতো একজন বড় বোন পাওয়া সত্যিই আমার ভাগ্যের ব্যাপার। ❤️
@@ -168,35 +170,52 @@ button:active {
 </section>
 
 <script>
-const photo = document.getElementById("sisterPhoto");
+const clearPhoto = document.getElementById("clearPhoto");
+const revealBtn = document.getElementById("revealBtn");
 const continueBtn = document.getElementById("continueBtn");
 
+let imageReady = false;
+let revealed = false;
+
+clearPhoto.onload = () => {
+  imageReady = true;
+  revealBtn.disabled = false;
+};
+
+if (clearPhoto.complete && clearPhoto.naturalWidth > 0) {
+  imageReady = true;
+}
+
+if (!imageReady) {
+  revealBtn.disabled = true;
+  revealBtn.textContent = "Loading Photo...";
+}
+
 function startReveal() {
+  if (!imageReady || revealed) return;
+  revealed = true;
+
   document.getElementById("start").classList.remove("active");
   document.getElementById("photo").classList.add("active");
 
-  if (photo.complete && photo.naturalWidth > 0) {
-    playReveal();
-  } else {
-    photo.onload = playReveal;
-    photo.onerror = () => {
-      alert("sister.png পাওয়া যায়নি! GitHub-এ ছবিটি আপলোড করো।");
-    };
-  }
-}
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      clearPhoto.classList.add("show");
+    });
+  });
 
-function playReveal() {
-  photo.classList.remove("reveal");
-
-  void photo.offsetWidth;
-
-  photo.classList.add("reveal");
-
-  photo.addEventListener("animationend", function finished() {
+  clearPhoto.addEventListener("transitionend", function done(event) {
+    if (event.propertyName !== "opacity") return;
     continueBtn.style.display = "block";
-    photo.removeEventListener("animationend", finished);
-  }, { once: true });
+    clearPhoto.removeEventListener("transitionend", done);
+  });
 }
+
+clearPhoto.onerror = () => {
+  revealBtn.disabled = true;
+  revealBtn.textContent = "Photo Not Found";
+  alert("sister.png পাওয়া যায়নি। GitHub-এ ছবিটি চেক করো।");
+};
 
 function showMessage() {
   document.getElementById("photo").classList.remove("active");
