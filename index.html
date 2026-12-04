@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Surprise ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#08020d;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;
+}
+.screen{
+ display:none;width:100%;min-height:100vh;
+ align-items:center;justify-content:center;
+ flex-direction:column;text-align:center;padding:20px;
+}
+.screen.active{display:flex}
+h1{color:#ff75d0;text-shadow:0 0 20px #ff29bc}
+button{
+ background:linear-gradient(45deg,#d51c91,#8c35df);
+ border:1px solid #ff9ce5;color:white;
+ padding:17px 35px;border-radius:40px;
+ font-size:19px;cursor:pointer;
+ box-shadow:0 0 25px #e52bbd;
+}
+canvas{width:min(95vw,700px);height:auto;max-height:75vh}
+#message{
+ max-width:600px;line-height:2;
+ font-size:22px;color:#ffd6f3;
+ animation:fade 2s ease;
+}
+.heart{font-size:40px;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.2)}}
+@keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<section class="screen active" id="start">
+ <div class="heart">❤️</div>
+ <h1>A Little Surprise For You</h1>
+ <p>Someone made something special for you...</p>
+ <button onclick="reveal()">Click to Reveal ❤️</button>
+</section>
+
+<section class="screen" id="photo">
+ <canvas id="canvas"></canvas>
+</section>
+
+<section class="screen" id="end">
+ <div class="heart">💗</div>
+ <h1>For My Beautiful Sister</h1>
+ <div id="message">
+ তোমার মতো একজন বড় বোন পাওয়া সত্যিই আমার ভাগ্যের ব্যাপার। ❤️
+ <br><br>
+ সবসময় এভাবেই ভালো থেকো, হাসিখুশি থেকো। 🥰
+ <br><br>
+ তোমার পাশে সবসময় থাকব। ❤️
+ </div>
+</section>
+
+<script>
+const img=new Image();
+img.src="sister.png";
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+let particles=[];
+
+function reveal(){
+ document.getElementById("start").classList.remove("active");
+ document.getElementById("photo").classList.add("active");
+
+ img.onload=()=>{
+  const scale=Math.min(700/img.width,600/img.height,1);
+  canvas.width=Math.floor(img.width*scale);
+  canvas.height=Math.floor(img.height*scale);
+
+  const temp=document.createElement("canvas");
+  temp.width=canvas.width;
+  temp.height=canvas.height;
+  const t=temp.getContext("2d");
+  t.drawImage(img,0,0,canvas.width,canvas.height);
+
+  const data=t.getImageData(0,0,canvas.width,canvas.height).data;
+  particles=[];
+
+  for(let y=0;y<canvas.height;y+=4){
+   for(let x=0;x<canvas.width;x+=4){
+    const i=(y*canvas.width+x)*4;
+    if(data[i+3]>100){
+     particles.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height,
+      tx:x,ty:y,
+      r:Math.random()*1.5+0.7,
+      color:`rgba(${data[i]},${data[i+1]},${data[i+2]},1)`
+     });
+    }
+   }
+  }
+  animate();
+ };
+}
+
+function animate(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ let done=true;
+
+ particles.forEach(p=>{
+  p.x+=(p.tx-p.x)*0.045;
+  p.y+=(p.ty-p.y)*0.045;
+  if(Math.abs(p.tx-p.x)>1||Math.abs(p.ty-p.y)>1)done=false;
+  ctx.beginPath();
+  ctx.fillStyle=p.color;
+  ctx.shadowBlur=5;
+  ctx.shadowColor=p.color;
+  ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+  ctx.fill();
+ });
+ ctx.shadowBlur=0;
+
+ if(!done)requestAnimationFrame(animate);
+ else setTimeout(()=>{
+  document.getElementById("photo").classList.remove("active");
+  document.getElementById("end").classList.add("active");
+ },3500);
+}
+</script>
+</body>
+</html>
