@@ -2,297 +2,326 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A Special Surprise ❤️</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Little Surprise For You ❤️</title>
 
-<style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-body {
-  min-height: 100vh;
-  background: radial-gradient(circle, #351333, #080510 80%);
-  color: white;
-  font-family: Arial, sans-serif;
-  overflow: hidden;
-}
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1b1028, #421b3d, #17152e);
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
 
-.screen {
-  display: none;
-  min-height: 100vh;
-  width: 100%;
-  padding: 20px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
+    .screen {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      padding: 25px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
 
-.screen.active {
-  display: flex;
-}
+    .screen.active {
+      display: flex;
+    }
 
-h1 {
-  color: #ff9bc9;
-  font-size: clamp(27px, 6vw, 42px);
-  margin-bottom: 18px;
-}
+    h1 {
+      font-size: clamp(28px, 6vw, 42px);
+      margin-bottom: 25px;
+      color: #ffb6d5;
+    }
 
-p {
-  font-size: 19px;
-  line-height: 1.9;
-}
+    p {
+      font-size: 19px;
+      line-height: 1.8;
+    }
 
-button {
-  margin-top: 28px;
-  padding: 14px 30px;
-  border: none;
-  border-radius: 30px;
-  background: linear-gradient(135deg, #ff4d91, #bd35d6);
-  color: white;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 0 25px #ff4d9166;
-}
+    button {
+      margin-top: 30px;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #ff4d91, #ff80ab);
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 25px #ff4d9166;
+      transition: transform .3s;
+    }
 
-.heart {
-  font-size: 60px;
-  margin-bottom: 20px;
-  animation: heartbeat 2s ease-in-out infinite;
-}
+    button:hover {
+      transform: scale(1.07);
+    }
 
-@keyframes heartbeat {
-  50% { transform: scale(1.15); }
-}
+    /* Photo */
 
-/* SLOW PHOTO REVEAL */
+    #sisterPhoto {
+      display: block;
+      max-width: 100%;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 14px;
+      opacity: 0;
+      filter: blur(18px);
+      transform: scale(.94);
+      box-shadow: 0 0 0 transparent;
+      will-change: opacity, filter, transform;
+    }
 
-.photo-frame {
-  width: min(90vw, 600px);
-  max-height: 72vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
+    #sisterPhoto.reveal {
+      animation: slowReveal 12s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
 
-#sisterPhoto {
-  display: block;
-  max-width: 100%;
-  max-height: 70vh;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 14px;
-  opacity: 0;
-  filter: blur(15px);
-  transform: scale(.97);
-  box-shadow: 0 0 0 transparent;
-}
+    @keyframes slowReveal {
+      0% {
+        opacity: 0;
+        filter: blur(18px);
+        transform: scale(.94);
+        box-shadow: 0 0 0 transparent;
+      }
 
-#sisterPhoto.reveal {
-  animation: slowReveal 8s ease-in-out forwards;
-}
+      35% {
+        opacity: .35;
+        filter: blur(12px);
+        transform: scale(.96);
+      }
 
-@keyframes slowReveal {
-  0% {
-    opacity: 0;
-    filter: blur(15px);
-    transform: scale(.97);
-    box-shadow: 0 0 0 transparent;
-  }
-  60% {
-    opacity: .75;
-    filter: blur(4px);
-    transform: scale(.99);
-    box-shadow: 0 0 25px #ff4d9166;
-  }
-  100% {
-    opacity: 1;
-    filter: blur(0);
-    transform: scale(1);
-    box-shadow: 0 0 40px #ff4d9180;
-  }
-}
+      70% {
+        opacity: .75;
+        filter: blur(5px);
+        transform: scale(.985);
+        box-shadow: 0 0 25px #ff4d9166;
+      }
 
-#continueBtn {
-  display: none;
-}
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: scale(1);
+        box-shadow: 0 0 40px #ff4d9180;
+      }
+    }
 
-/* SLOW LOVE ANIMATION */
+    #continueBtn {
+      display: none;
+    }
 
-#loveScreen {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle, #501338, #100716 80%);
-}
+    /* Love Animation */
 
-.love-center {
-  position: relative;
-  z-index: 2;
-  animation: gentleLove 2.2s ease-in-out infinite;
-}
+    .big-heart {
+      font-size: 110px;
+      animation: heartbeat 1s infinite;
+      filter: drop-shadow(0 0 25px #ff4d91);
+    }
 
-.main-heart {
-  display: block;
-  font-size: 105px;
-  filter: drop-shadow(0 0 25px #ff4d91);
-}
+    @keyframes heartbeat {
+      0%, 100% {
+        transform: scale(1);
+      }
 
-@keyframes gentleLove {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.16); }
-}
+      50% {
+        transform: scale(1.2);
+      }
+    }
 
-.floating-heart {
-  position: absolute;
-  bottom: -70px;
-  pointer-events: none;
-  animation: floatUp 6s ease-in-out forwards;
-  filter: drop-shadow(0 0 8px #ff4d91);
-}
+    .floating-heart {
+      position: fixed;
+      bottom: -50px;
+      font-size: 25px;
+      animation: floatUp 5s linear forwards;
+      pointer-events: none;
+    }
 
-@keyframes floatUp {
-  0% {
-    transform: translateY(0) rotate(0deg) scale(.7);
-    opacity: 0;
-  }
-  20% { opacity: .9; }
-  100% {
-    transform: translateY(-115vh) rotate(180deg) scale(1.2);
-    opacity: 0;
-  }
-}
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+      }
 
-.message {
-  max-width: 600px;
-  padding: 25px;
-  border: 1px solid #ff91c255;
-  border-radius: 20px;
-  background: #ffffff0d;
-  box-shadow: 0 0 30px #ff4d9122;
-  animation: messageAppear 2s ease forwards;
-}
+      20% {
+        opacity: 1;
+      }
 
-@keyframes messageAppear {
-  from { opacity: 0; transform: translateY(25px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+      100% {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
 
-.message p {
-  font-size: clamp(17px, 4vw, 21px);
-}
-</style>
+    .love-title {
+      margin-top: 25px;
+      font-size: 30px;
+      color: #ffb6d5;
+    }
+
+    .love-subtitle {
+      margin-top: 12px;
+      font-size: 19px;
+      color: #ffe0ed;
+    }
+
+    /* Final Message */
+
+    .message-box {
+      max-width: 600px;
+      padding: 35px 25px;
+      border: 1px solid #ff80ab66;
+      border-radius: 25px;
+      background: #ffffff12;
+      box-shadow: 0 0 35px #ff4d9133;
+      animation: messageAppear 2s ease forwards;
+    }
+
+    @keyframes messageAppear {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message-box p {
+      font-size: 19px;
+      line-height: 2;
+      color: #ffe5ef;
+    }
+
+    .message-heart {
+      font-size: 45px;
+      margin-bottom: 20px;
+    }
+  </style>
 </head>
 
 <body>
 
-<section id="start" class="screen active">
-  <div class="heart">❤️</div>
-  <h1>A Little Surprise For You!</h1>
-  <p>Someone special deserves something special. 🥰</p>
-  <button onclick="startReveal()">Click to Reveal ❤️</button>
-</section>
+  <!-- First Screen -->
 
-<section id="photo" class="screen">
-  <div class="photo-frame">
-    <img id="sisterPhoto" src="sister.png" alt="My Dear Sister">
-  </div>
-  <button id="continueBtn" onclick="showLove()">Continue ❤️</button>
-</section>
+  <section id="startScreen" class="screen active">
+    <h1>A Little Surprise For You! ❤️</h1>
+    <p>Someone special deserves something special.</p>
+    <button onclick="playReveal()">Click to Reveal ❤️</button>
+  </section>
 
-<section id="loveScreen" class="screen">
-  <div class="love-center">
-    <span class="main-heart">💖</span>
-    <h1>Sending You Lots of Love!</h1>
-    <p>You Are Truly Special! ❤️</p>
-  </div>
-</section>
+  <!-- Photo Screen -->
 
-<section id="end" class="screen">
-  <div class="heart">💖</div>
-  <h1>To My Dearest Sister</h1>
+  <section id="photoScreen" class="screen">
+    <h1>Someone Very Special ❤️</h1>
 
-  <div class="message">
-    <p>
-      Having a wonderful big sister like you is truly one of the greatest blessings of my life. ❤️
-      <br><br>
-      Always stay happy, healthy, and keep smiling. 🥰
-      <br><br>
-      I will always be there for you. ❤️
-    </p>
-  </div>
-</section>
+    <img id="sisterPhoto" src="sister.png" alt="A Special Person">
 
-<script>
-const photo = document.getElementById("sisterPhoto");
-const continueBtn = document.getElementById("continueBtn");
+    <button id="continueBtn" onclick="showLove()">
+      Continue ❤️
+    </button>
+  </section>
 
-let revealed = false;
-let heartInterval = null;
+  <!-- Love Animation Screen -->
 
-function startReveal() {
-  document.getElementById("start").classList.remove("active");
-  document.getElementById("photo").classList.add("active");
+  <section id="loveScreen" class="screen">
+    <div class="big-heart">❤️</div>
+    <h1 class="love-title">Sending You Lots of Love!</h1>
+    <p class="love-subtitle">You Are Truly Special! ❤️</p>
+  </section>
 
-  if (photo.complete && photo.naturalWidth > 0) {
-    playReveal();
-  } else {
-    photo.onload = playReveal;
-    photo.onerror = () => alert("Photo not found! Please check sister.png.");
-  }
-}
+  <!-- Final Message Screen -->
 
-function playReveal() {
-  if (revealed) return;
-  revealed = true;
+  <section id="finalScreen" class="screen">
+    <div class="message-box">
+      <div class="message-heart">💖</div>
 
-  photo.classList.add("reveal");
+      <p>
+        Having a wonderful big sister like you is truly one of the greatest blessings of my life. ❤️
+        <br><br>
+        Always stay happy, healthy, and keep smiling. 🥰
+        <br><br>
+        I will always be there for you. ❤️
+      </p>
+    </div>
+  </section>
 
-  photo.addEventListener("animationend", function finish() {
-    continueBtn.style.display = "block";
-    photo.removeEventListener("animationend", finish);
-  });
-}
+  <script>
+    const startScreen = document.getElementById("startScreen");
+    const photoScreen = document.getElementById("photoScreen");
+    const loveScreen = document.getElementById("loveScreen");
+    const finalScreen = document.getElementById("finalScreen");
 
-function showLove() {
-  document.getElementById("photo").classList.remove("active");
-  document.getElementById("loveScreen").classList.add("active");
+    const photo = document.getElementById("sisterPhoto");
+    const continueBtn = document.getElementById("continueBtn");
 
-  heartInterval = setInterval(createHeart, 450);
+    let revealed = false;
+    let loveTimer;
 
-  for (let i = 0; i < 8; i++) {
-    setTimeout(createHeart, i * 350);
-  }
+    function showScreen(screen) {
+      document.querySelectorAll(".screen").forEach(function(item) {
+        item.classList.remove("active");
+      });
 
-  setTimeout(() => {
-    clearInterval(heartInterval);
-    document.getElementById("loveScreen").classList.remove("active");
-    document.getElementById("end").classList.add("active");
-  }, 6000);
-}
+      screen.classList.add("active");
+    }
 
-function createHeart() {
-  const screen = document.getElementById("loveScreen");
-  const heart = document.createElement("div");
+    function playReveal() {
+      if (revealed) return;
 
-  heart.className = "floating-heart";
+      revealed = true;
+      showScreen(photoScreen);
 
-  const types = ["❤️", "💖", "💕", "💗", "💘", "💝"];
-  heart.textContent = types[Math.floor(Math.random() * types.length)];
+      photo.classList.add("reveal");
 
-  heart.style.left = Math.random() * 95 + "%";
-  heart.style.fontSize = (22 + Math.random() * 25) + "px";
+      photo.addEventListener("animationend", function finish() {
+        continueBtn.style.display = "block";
+        photo.removeEventListener("animationend", finish);
+      }, { once: true });
+    }
 
-  screen.appendChild(heart);
+    function createFloatingHeart() {
+      const heart = document.createElement("div");
 
-  setTimeout(() => heart.remove(), 6500);
-}
-</script>
+      heart.className = "floating-heart";
+      heart.innerHTML = ["❤️", "💖", "💕", "💗", "💘"][
+        Math.floor(Math.random() * 5)
+      ];
+
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = (4 + Math.random() * 2) + "s";
+
+      document.body.appendChild(heart);
+
+      setTimeout(function() {
+        heart.remove();
+      }, 6000);
+    }
+
+    function showLove() {
+      showScreen(loveScreen);
+
+      loveTimer = setInterval(createFloatingHeart, 350);
+
+      setTimeout(function() {
+        clearInterval(loveTimer);
+        showScreen(finalScreen);
+      }, 6000);
+    }
+  </script>
 
 </body>
 </html>
